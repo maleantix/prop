@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Cuánto vale tu vivienda? | PropConnect</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0f1e2e;
+    --navy-mid: #1a2f44;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --cream: #f7f4ee;
+    --text-dark: #0f1e2e;
+    --text-muted: #6b7c8d;
+    --white: #ffffff;
+    --border: rgba(201,168,76,0.25);
+    --step-active: #c9a84c;
+    --step-done: #0f1e2e;
+    --step-inactive: #d0d8df;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(15,30,46,0.97);
+    backdrop-filter: blur(8px);
+    padding: 18px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 700;
+    color: var(--white);
+    letter-spacing: -0.3px;
+  }
+  .logo span { color: var(--gold); }
+
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-links a {
+    color: rgba(255,255,255,0.6);
+    text-decoration: none; font-size: 14px; font-weight: 400;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--gold-light); }
+
+  .nav-cta {
+    background: var(--gold);
+    color: var(--navy) !important;
+    padding: 8px 20px !important;
+    border-radius: 4px;
+    font-weight: 500 !important;
+    font-size: 14px !important;
+    transition: background 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--gold-light) !important; color: var(--navy) !important; }
+
+  /* HERO */
+  .hero {
+    padding: 140px 48px 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    max-width: 1200px;
+    margin: 0 auto;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(201,168,76,0.12);
+    border: 1px solid rgba(201,168,76,0.35);
+    padding: 6px 14px;
+    border-radius: 2px;
+    font-size: 12px; font-weight: 500;
+    color: var(--gold);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 4vw, 56px);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--navy);
+    margin-bottom: 24px;
+    letter-spacing: -1px;
+  }
+  .hero h1 em { color: var(--gold); font-style: normal; }
+
+  .hero-sub {
+    font-size: 17px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 36px;
+    font-weight: 300;
+    max-width: 480px;
+  }
+
+  .trust-row {
+    display: flex; gap: 28px; align-items: center;
+    flex-wrap: wrap;
+  }
+  .trust-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--text-muted);
+  }
+  .trust-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--gold);
+    flex-shrink: 0;
+  }
+
+  /* FORM CARD */
+  .form-card {
+    background: var(--white);
+    border-radius: 8px;
+    border: 1px solid rgba(15,30,46,0.08);
+    padding: 40px;
+    box-shadow: 0 20px 60px rgba(15,30,46,0.10);
+    position: relative;
+  }
+
+  .form-card::before {
+    content: '';
+    position: absolute; top: 0; left: 40px; right: 40px; height: 3px;
+    background: var(--gold);
+    border-radius: 0 0 2px 2px;
+  }
+
+  /* STEP INDICATOR */
+  .steps {
+    display: flex; align-items: center; gap: 0;
+    margin-bottom: 32px;
+  }
+  .step {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    flex: 1;
+  }
+  .step-circle {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 500;
+    background: var(--step-inactive);
+    color: white;
+    transition: all 0.3s;
+    position: relative; z-index: 1;
+  }
+  .step.active .step-circle { background: var(--gold); color: var(--navy); }
+  .step.done .step-circle { background: var(--navy); color: white; }
+  .step-label {
+    font-size: 10px; font-weight: 500; text-align: center;
+    color: #b0bcc8; letter-spacing: 0.5px; text-transform: uppercase;
+  }
+  .step.active .step-label { color: var(--gold); }
+  .step.done .step-label { color: var(--navy); }
+  .step-line {
+    flex: 1; height: 1px; background: var(--step-inactive);
+    margin: 0 8px; margin-top: -20px; position: relative; z-index: 0;
+    transition: background 0.3s;
+  }
+  .step-line.done { background: var(--navy); }
+
+  .form-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 500;
+    margin-bottom: 6px; color: var(--navy);
+  }
+  .form-subtitle {
+    font-size: 13px; color: var(--text-muted);
+    margin-bottom: 24px; font-weight: 300;
+  }
+
+  /* FORM ELEMENTS */
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block; font-size: 12px; font-weight: 500;
+    color: var(--text-muted); margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+
+  .field input, .field select {
+    width: 100%; padding: 11px 14px;
+    border: 1px solid #e0e7ef;
+    border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; color: var(--navy);
+    background: white;
+    transition: border-color 0.2s;
+    outline: none;
+    appearance: none;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--gold);
+  }
+  .field input::placeholder { color: #b0bcc8; }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* OPTION CARDS */
+  .option-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+    margin-bottom: 16px;
+  }
+  .option-card {
+    border: 1.5px solid #e0e7ef;
+    border-radius: 6px; padding: 12px 14px;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; font-weight: 400;
+    color: var(--navy);
+    background: white;
+    user-select: none;
+  }
+  .option-card:hover { border-color: var(--gold); background: rgba(201,168,76,0.04); }
+  .option-card.selected {
+    border-color: var(--gold); background: rgba(201,168,76,0.08);
+    color: var(--navy); font-weight: 500;
+  }
+  .option-icon {
+    font-size: 18px; flex-shrink: 0;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+  }
+  .option-card.selected .option-icon { opacity: 1; }
+
+  .option-check {
+    margin-left: auto; width: 16px; height: 16px;
+    border-radius: 50%; border: 1.5px solid #d0d8df;
+    flex-shrink: 0; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .option-card.selected .option-check {
+    background: var(--gold); border-color: var(--gold);
+  }
+  .option-card.selected .option-check::after {
+    content: '';
+    width: 5px; height: 5px;
+    background: white; border-radius: 50%;
+  }
+
+  /* URGENCY TAGS */
+  .urgency-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin-bottom: 16px;
+  }
+  .urgency-card {
+    border: 1.5px solid #e0e7ef;
+    border-radius: 6px; padding: 12px 10px;
+    cursor: pointer; text-align: center;
+    transition: all 0.2s; user-select: none;
+  }
+  .urgency-card .u-label { font-size: 12px; font-weight: 500; color: var(--navy); display: block; }
+  .urgency-card .u-sub { font-size: 10px; color: var(--text-muted); display: block; margin-top: 2px; }
+  .urgency-card:hover { border-color: var(--gold); }
+  .urgency-card.selected { border-color: var(--navy); background: var(--navy); }
+  .urgency-card.selected .u-label { color: var(--gold); }
+  .urgency-card.selected .u-sub { color: rgba(255,255,255,0.6); }
+
+  /* SLIDER */
+  .slider-wrap { margin-bottom: 20px; }
+  .slider-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .slider-header label { font-size: 12px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .slider-val { font-size: 18px; font-weight: 500; color: var(--navy); font-family: 'Playfair Display', serif; }
+
+  input[type="range"] {
+    width: 100%; accent-color: var(--gold); height: 4px; cursor: pointer;
+  }
+  .slider-marks {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* PRIVACY NOTE */
+  .privacy-note {
+    font-size: 11px; color: #a0adb8;
+    display: flex; align-items: flex-start; gap: 6px;
+    margin-bottom: 16px; line-height: 1.5;
+  }
+  .privacy-note svg { flex-shrink: 0; margin-top: 1px; }
+
+  /* SUBMIT BTN */
+  .submit-btn {
+    width: 100%; padding: 14px;
+    background: var(--navy);
+    color: white; border: none; border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px; font-weight: 500;
+    cursor: pointer; transition: background 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .submit-btn:hover { background: #1a2f44; }
+  .submit-btn.gold { background: var(--gold); color: var(--navy); }
+  .submit-btn.gold:hover { background: var(--gold-light); }
+
+  .btn-arrow { transition: transform 0.2s; }
+  .submit-btn:hover .btn-arrow { transform: translateX(4px); }
+
+  /* RESULT PANEL */
+  .result-panel { display: none; }
+  .result-panel.show { display: block; }
+
+  .valuation-range {
+    background: var(--navy);
+    border-radius: 6px; padding: 24px;
+    text-align: center; margin-bottom: 20px;
+  }
+  .val-label { font-size: 11px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .val-range { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--gold); }
+  .val-sub { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 6px; }
+
+  .score-row {
+    display: flex; gap: 10px; margin-bottom: 20px;
+  }
+  .score-item {
+    flex: 1; background: #f7f4ee; border-radius: 6px;
+    padding: 14px 12px; text-align: center;
+  }
+  .score-num { font-size: 22px; font-weight: 500; font-family: 'Playfair Display', serif; }
+  .score-num.high { color: #1a6b3c; }
+  .score-num.mid { color: #b07a0a; }
+  .score-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .match-title { font-size: 13px; font-weight: 500; margin-bottom: 12px; color: var(--navy); }
+  .agency-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px; border: 1px solid #e0e7ef; border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .agency-avatar {
+    width: 36px; height: 36px; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    background: var(--navy); color: var(--gold);
+    flex-shrink: 0;
+  }
+  .agency-info { flex: 1; }
+  .agency-name { font-size: 13px; font-weight: 500; }
+  .agency-zone { font-size: 11px; color: var(--text-muted); }
+  .agency-stars { font-size: 11px; color: var(--gold); }
+
+  /* FEATURES */
+  .features {
+    background: var(--navy);
+    padding: 80px 48px;
+  }
+  .features-inner { max-width: 1200px; margin: 0 auto; }
+  .features-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px; font-weight: 700;
+    color: white; text-align: center; margin-bottom: 12px;
+  }
+  .features-sub { text-align: center; color: rgba(255,255,255,0.5); margin-bottom: 60px; font-weight: 300; }
+
+  .features-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;
+  }
+  .feature-item {
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 6px; padding: 28px;
+  }
+  .feature-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 40px; color: rgba(201,168,76,0.2);
+    font-weight: 700; line-height: 1;
+    margin-bottom: 16px;
+  }
+  .feature-title { color: var(--gold); font-size: 14px; font-weight: 500; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .feature-text { color: rgba(255,255,255,0.5); font-size: 14px; line-height: 1.6; font-weight: 300; }
+
+  /* STATS */
+  .stats {
+    background: var(--gold);
+    padding: 48px;
+  }
+  .stats-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+  .stat { text-align: center; padding: 0 20px; border-right: 1px solid rgba(15,30,46,0.15); }
+  .stat:last-child { border-right: none; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 40px; font-weight: 700; color: var(--navy); }
+  .stat-lbl { font-size: 13px; color: rgba(15,30,46,0.6); margin-top: 4px; }
+
+  /* HOW IT WORKS */
+  .how {
+    padding: 80px 48px;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .how-title { font-family: 'Playfair Display', serif; font-size: 36px; text-align: center; margin-bottom: 12px; }
+  .how-sub { text-align: center; color: var(--text-muted); margin-bottom: 60px; font-weight: 300; }
+
+  .how-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; position: relative; }
+  .how-steps::before {
+    content: '';
+    position: absolute; top: 28px; left: 15%; right: 15%; height: 1px;
+    background: var(--border);
+    z-index: 0;
+  }
+  .how-step { text-align: center; padding: 0 20px; position: relative; z-index: 1; }
+  .how-step-circle {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: white; border: 2px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 700; color: var(--gold);
+  }
+  .how-step-title { font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+  .how-step-text { font-size: 13px; color: var(--text-muted); line-height: 1.5; font-weight: 300; }
+
+  /* FOOTER */
+  footer {
+    background: var(--navy); padding: 32px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  footer .logo { font-size: 18px; }
+  .footer-text { font-size: 12px; color: rgba(255,255,255,0.3); }
+
+  /* FORM PAGES */
+  .form-page { display: none; }
+  .form-page.active { display: block; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; padding: 100px 20px 40px; gap: 40px; min-height: auto; }
+    .features { padding: 60px 20px; }
+    .features-grid { grid-template-columns: 1fr; }
+    .stats-inner { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    .stat { border-right: none; }
+    .how { padding: 60px 20px; }
+    .how-steps { grid-template-columns: 1fr 1fr; gap: 40px; }
+    .how-steps::before { display: none; }
+    footer { flex-direction: column; gap: 12px; text-align: center; padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Prop<span>Connect</span></div>
+  <div class="nav-links">
+    <a href="#como-funciona">Cómo funciona</a>
+    <a href="#ventajas">Ventajas</a>
+    <a href="#" class="nav-cta">Soy inmobiliaria</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-badge">
+      <svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="#c9a84c"/></svg>
+      Valoración gratuita en 2 minutos
+    </div>
+    <h1>¿Cuánto vale<br>tu vivienda<br><em>realmente?</em></h1>
+    <p class="hero-sub">Descubre el precio real de mercado y recibe propuestas de las mejores agencias de tu zona, sin compromisos ni llamadas no deseadas.</p>
+    <div class="trust-row">
+      <div class="trust-item"><div class="trust-dot"></div> Sin coste para el propietario</div>
+      <div class="trust-item"><div class="trust-dot"></div> +2.400 propietarios ayudados</div>
+      <div class="trust-item"><div class="trust-dot"></div> Agencias verificadas</div>
+    </div>
+  </div>
+
+  <!-- FORM CARD -->
+  <div class="form-card">
+
+    <!-- STEPS -->
+    <div class="steps">
+      <div class="step active" id="step-ind-1">
+        <div class="step-circle" id="sc1">1</div>
+        <div class="step-label">Vivienda</div>
+      </div>
+      <div class="step-line" id="line-1"></div>
+      <div class="step" id="step-ind-2">
+        <div class="step-circle" id="sc2">2</div>
+        <div class="step-label">Situación</div>
+      </div>
+      <div class="step-line" id="line-2"></div>
+      <div class="step" id="step-ind-3">
+        <div class="step-circle" id="sc3">3</div>
+        <div class="step-label">Contacto</div>
+      </div>
+      <div class="step-line" id="line-3"></div>
+      <div class="step" id="step-ind-4">
+        <div class="step-circle" id="sc4">★</div>
+        <div class="step-label">Resultado</div>
+      </div>
+    </div>
+
+    <!-- STEP 1: VIVIENDA -->
+    <div class="form-page active" id="page-1">
+      <div class="form-title">Tu vivienda</div>
+      <div class="form-subtitle">Cuéntanos qué inmueble quieres valorar</div>
+
+      <div class="field">
+        <label>Tipo de inmueble</label>
+        <div class="option-grid">
+          <div class="option-card selected" onclick="selectOption(this, 'tipo')">
+            <span class="option-icon">🏠</span> Piso / apartamento
+            <div class="option-check"></div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'tipo')">
+            <span class="option-icon">🏡</span> Casa / chalet
+            <div class="option-check"></div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'tipo')">
+            <span class="option-icon">🏢</span> Local / comercial
+            <div class="option-check"></div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'tipo')">
+            <span class="option-icon">🌿</span> Solar / parcela
+            <div class="option-check"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Dirección o zona</label>
+        <input type="text" placeholder="Ej: Calle Mayor 12, Madrid..." id="direccion">
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Superficie (m²)</label>
+          <input type="number" placeholder="90" id="metros">
+        </div>
+        <div class="field">
+          <label>Nº de habitaciones</label>
+          <select id="habitaciones">
+            <option value="">Seleccionar</option>
+            <option>Estudio</option>
+            <option>1 habitación</option>
+            <option>2 habitaciones</option>
+            <option>3 habitaciones</option>
+            <option>4+ habitaciones</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Estado de la vivienda</label>
+        <div class="urgency-grid">
+          <div class="urgency-card selected" onclick="selectUrgency(this, 'estado')">
+            <span class="u-label">Excelente</span>
+            <span class="u-sub">Recién reformada</span>
+          </div>
+          <div class="urgency-card" onclick="selectUrgency(this, 'estado')">
+            <span class="u-label">Bueno</span>
+            <span class="u-sub">Bien conservada</span>
+          </div>
+          <div class="urgency-card" onclick="selectUrgency(this, 'estado')">
+            <span class="u-label">A reformar</span>
+            <span class="u-sub">Necesita obras</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="submit-btn gold" onclick="goStep(2)">
+        Continuar <span class="btn-arrow">→</span>
+      </button>
+    </div>
+
+    <!-- STEP 2: SITUACIÓN -->
+    <div class="form-page" id="page-2">
+      <div class="form-title">Tu situación</div>
+      <div class="form-subtitle">Esto nos ayuda a encontrar las mejores agencias para ti</div>
+
+      <div class="field">
+        <label>¿Cuándo quieres vender?</label>
+        <div class="option-grid">
+          <div class="option-card selected" onclick="selectOption(this, 'urgencia')">
+            <span class="option-icon">⚡</span> Lo antes posible
+            <div class="option-check"></div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'urgencia')">
+            <span class="option-icon">📅</span> En 3-6 meses
+            <div class="option-check"></div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'urgencia')">
+            <span class="option-icon">🔍</span> En 6-12 meses
+            <div class="option-check"></div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'urgencia')">
+            <span class="option-icon">💭</span> Solo informarme
+            <div class="option-check"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>¿La vivienda está…?</label>
+        <div class="option-grid">
+          <div class="option-card selected" onclick="selectOption(this, 'ocupacion')">
+            <span class="option-icon">🔑</span> Vacía / desocupada
+            <div class="option-check"></div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'ocupacion')">
+            <span class="option-icon">🏠</span> Ocupada (vivo yo)
+            <div class="option-check"></div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'ocupacion')">
+            <span class="option-icon">📋</span> En alquiler
+            <div class="option-check"></div>
+          </div>
+          <div class="option-card" onclick="selectOption(this, 'ocupacion')">
+            <span class="option-icon">👨‍👩‍👧</span> Herencia / familia
+            <div class="option-check"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>¿Tiene hipoteca activa?</label>
+        <div class="urgency-grid" style="grid-template-columns: 1fr 1fr;">
+          <div class="urgency-card selected" onclick="selectUrgency(this, 'hipoteca')">
+            <span class="u-label">No</span>
+            <span class="u-sub">Libre de cargas</span>
+          </div>
+          <div class="urgency-card" onclick="selectUrgency(this, 'hipoteca')">
+            <span class="u-label">Sí</span>
+            <span class="u-sub">Con hipoteca</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>¿Has hablado ya con alguna inmobiliaria?</label>
+        <div class="urgency-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+          <div class="urgency-card selected" onclick="selectUrgency(this, 'previa')">
+            <span class="u-label">No</span>
+            <span class="u-sub">Primera vez</span>
+          </div>
+          <div class="urgency-card" onclick="selectUrgency(this, 'previa')">
+            <span class="u-label">Sí</span>
+            <span class="u-sub">Sin cerrar</span>
+          </div>
+          <div class="urgency-card" onclick="selectUrgency(this, 'previa')">
+            <span class="u-label">Sí</span>
+            <span class="u-sub">Busco 2ª opinión</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px;">
+        <button class="submit-btn" style="flex:0 0 auto; width:auto; padding: 14px 20px; background:#f0f2f5; color:var(--navy);" onclick="goStep(1)">← Volver</button>
+        <button class="submit-btn gold" onclick="goStep(3)" style="flex:1">
+          Continuar <span class="btn-arrow">→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 3: CONTACTO -->
+    <div class="form-page" id="page-3">
+      <div class="form-title">Tus datos de contacto</div>
+      <div class="form-subtitle">Las agencias te contactarán solo a través de la plataforma</div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Nombre</label>
+          <input type="text" placeholder="Tu nombre" id="nombre">
+        </div>
+        <div class="field">
+          <label>Apellido</label>
+          <input type="text" placeholder="Tu apellido" id="apellido">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Teléfono</label>
+        <input type="tel" placeholder="+34 600 000 000" id="telefono">
+      </div>
+
+      <div class="field">
+        <label>Email</label>
+        <input type="email" placeholder="tu@email.com" id="email">
+      </div>
+
+      <div class="slider-wrap">
+        <div class="slider-header">
+          <label>Precio estimado que esperas</label>
+          <span class="slider-val" id="precio-val">250.000 €</span>
+        </div>
+        <input type="range" min="50" max="1500" value="250" step="10" id="precio-slider" oninput="updatePrecio(this.value)">
+        <div class="slider-marks">
+          <span>50.000 €</span>
+          <span>500.000 €</span>
+          <span>1.000.000 €</span>
+          <span>1.500.000 €+</span>
+        </div>
+      </div>
+
+      <div class="privacy-note">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M7 1L2 3v4c0 2.8 2.1 5.4 5 6 2.9-.6 5-3.2 5-6V3L7 1z" stroke="#a0adb8" stroke-width="1.2" fill="none"/>
+          <path d="M5 7l1.5 1.5L9 5.5" stroke="#a0adb8" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        Tus datos están protegidos. Solo los compartiremos con agencias verificadas de tu zona y nunca los venderemos a terceros.
+      </div>
+
+      <div style="display:flex; gap:10px;">
+        <button class="submit-btn" style="flex:0 0 auto; width:auto; padding: 14px 20px; background:#f0f2f5; color:var(--navy);" onclick="goStep(2)">← Volver</button>
+        <button class="submit-btn" onclick="submitForm()" style="flex:1; background: var(--navy);">
+          Ver mi valoración <span class="btn-arrow">→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 4: RESULTADO -->
+    <div class="form-page" id="page-4">
+      <div class="form-title">Tu valoración orientativa</div>
+      <div class="form-subtitle">Basada en datos de mercado de tu zona</div>
+
+      <div class="valuation-range">
+        <div class="val-label">Rango de valoración estimado</div>
+        <div class="val-range" id="val-range">218.000 € — 267.000 €</div>
+        <div class="val-sub">Precio medio zona: 2.420 €/m²</div>
+      </div>
+
+      <div class="score-row">
+        <div class="score-item">
+          <div class="score-num high" id="score-num">87</div>
+          <div class="score-lbl">Score del lead</div>
+        </div>
+        <div class="score-item">
+          <div class="score-num mid">3</div>
+          <div class="score-lbl">Agencias disponibles</div>
+        </div>
+        <div class="score-item">
+          <div class="score-num" style="color:var(--gold)">~28</div>
+          <div class="score-lbl">Días estimados venta</div>
+        </div>
+      </div>
+
+      <div class="match-title">Agencias verificadas en tu zona</div>
+
+      <div class="agency-row">
+        <div class="agency-avatar">ER</div>
+        <div class="agency-info">
+          <div class="agency-name">Era Inmobiliaria Madrid Centro</div>
+          <div class="agency-zone">Zona: Madrid Centro · 142 ventas</div>
+          <div class="agency-stars">★★★★★ 4.9</div>
+        </div>
+        <div style="font-size:11px;color:var(--gold);font-weight:500">Contactará hoy</div>
+      </div>
+
+      <div class="agency-row">
+        <div class="agency-avatar" style="background:#f0f2f5;color:var(--navy)">RE</div>
+        <div class="agency-info">
+          <div class="agency-name">Remax Zona Norte</div>
+          <div class="agency-zone">Zona: Madrid Norte · 98 ventas</div>
+          <div class="agency-stars">★★★★☆ 4.7</div>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted)">En 24h</div>
+      </div>
+
+      <div class="agency-row">
+        <div class="agency-avatar" style="background:#e8f5e9;color:#1a6b3c">PI</div>
+        <div class="agency-info">
+          <div class="agency-name">Pisos.com Premium</div>
+          <div class="agency-zone">Zona: Madrid General · 210 ventas</div>
+          <div class="agency-stars">★★★★☆ 4.6</div>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted)">En 24h</div>
+      </div>
+
+      <p style="font-size:12px;color:var(--text-muted);text-align:center;margin-top:16px;line-height:1.6;">
+        Hemos enviado tu valoración completa a <strong id="email-confirm">tu email</strong>.<br>
+        Las agencias te contactarán en las próximas horas.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stats-inner">
+    <div class="stat">
+      <div class="stat-num">2.400+</div>
+      <div class="stat-lbl">Propietarios ayudados</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">187</div>
+      <div class="stat-lbl">Agencias verificadas</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">32 días</div>
+      <div class="stat-lbl">Media de venta</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">98%</div>
+      <div class="stat-lbl">Propietarios satisfechos</div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="como-funciona">
+  <div class="how-title">Así de sencillo</div>
+  <div class="how-sub">Sin llamadas no deseadas, sin compromisos, sin coste</div>
+  <div class="how-steps">
+    <div class="how-step">
+      <div class="how-step-circle">1</div>
+      <div class="how-step-title">Describe tu vivienda</div>
+      <div class="how-step-text">Completa el formulario en 2 minutos con los datos básicos de tu inmueble</div>
+    </div>
+    <div class="how-step">
+      <div class="how-step-circle">2</div>
+      <div class="how-step-title">Recibe tu valoración</div>
+      <div class="how-step-text">Nuestro sistema analiza el mercado y te da un rango de precio real</div>
+    </div>
+    <div class="how-step">
+      <div class="how-step-circle">3</div>
+      <div class="how-step-title">Conoce las agencias</div>
+      <div class="how-step-text">Seleccionamos las mejores agencias de tu zona, verificadas y con historial</div>
+    </div>
+    <div class="how-step">
+      <div class="how-step-circle">4</div>
+      <div class="how-step-title">Tú decides</div>
+      <div class="how-step-text">Habla con las agencias y elige con quien trabajar. Sin presión</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="ventajas">
+  <div class="features-inner">
+    <div class="features-title">Por qué funciona</div>
+    <div class="features-sub">Diseñado para que el propietario tenga siempre el control</div>
+    <div class="features-grid">
+      <div class="feature-item">
+        <div class="feature-num">01</div>
+        <div class="feature-title">Valoración real de mercado</div>
+        <div class="feature-text">No te damos un precio inflado para conseguir tu encargo. Te damos el precio real basado en ventas recientes en tu zona.</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">02</div>
+        <div class="feature-title">Agencias verificadas</div>
+        <div class="feature-text">Solo trabajamos con agencias que hemos validado: historial de ventas, valoraciones de clientes y compromiso de servicio.</div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">03</div>
+        <div class="feature-title">Sin coste para ti</div>
+        <div class="feature-text">El servicio es completamente gratuito para el propietario. Las agencias son quienes pagan por acceder a propietarios como tú.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="logo">Prop<span>Connect</span></div>
+  <div class="footer-text">© 2026 PropConnect · Política de privacidad · Aviso legal</div>
+</footer>
+
+<script>
+  let currentStep = 1;
+  const optionGroups = {};
+
+  function selectOption(el, group) {
+    const parent = el.parentElement;
+    parent.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    optionGroups[group] = el.textContent.trim();
+  }
+
+  function selectUrgency(el, group) {
+    const parent = el.parentElement;
+    parent.querySelectorAll('.urgency-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    optionGroups[group] = el.querySelector('.u-label').textContent.trim();
+  }
+
+  function updatePrecio(val) {
+    const n = parseInt(val);
+    document.getElementById('precio-val').textContent = (n * 1000).toLocaleString('es-ES') + ' €';
+  }
+
+  function goStep(n) {
+    document.querySelectorAll('.form-page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + n).classList.add('active');
+
+    for (let i = 1; i <= 4; i++) {
+      const ind = document.getElementById('step-ind-' + i);
+      if (!ind) continue;
+      ind.classList.remove('active', 'done');
+      const sc = document.getElementById('sc' + i);
+      if (i < n) { ind.classList.add('done'); if (sc && i < 4) sc.textContent = '✓'; }
+      else if (i === n) ind.classList.add('active');
+    }
+    for (let i = 1; i <= 3; i++) {
+      const line = document.getElementById('line-' + i);
+      if (line) { line.classList.toggle('done', i < n); }
+    }
+    currentStep = n;
+  }
+
+  function submitForm() {
+    const email = document.getElementById('email').value || 'tu email';
+    const metros = parseInt(document.getElementById('metros').value) || 90;
+    const base = metros * 2420;
+    const low = Math.round(base * 0.92 / 1000) * 1000;
+    const high = Math.round(base * 1.12 / 1000) * 1000;
+
+    document.getElementById('val-range').textContent =
+      low.toLocaleString('es-ES') + ' € — ' + high.toLocaleString('es-ES') + ' €';
+    document.getElementById('email-confirm').textContent = email;
+
+    const urgencia = optionGroups['urgencia'] || 'Lo antes posible';
+    let score = 60;
+    if (urgencia.includes('posible')) score += 25;
+    else if (urgencia.includes('3-6')) score += 15;
+    else if (urgencia.includes('6-12')) score += 5;
+    if ((optionGroups['hipoteca'] || 'No') === 'No') score += 10;
+    if ((optionGroups['ocupacion'] || 'Vacía').includes('Vacía')) score += 8;
+    score = Math.min(score, 99);
+
+    const scoreEl = document.getElementById('score-num');
+    scoreEl.textContent = score;
+    scoreEl.className = 'score-num ' + (score >= 80 ? 'high' : score >= 60 ? 'mid' : '');
+
+    goStep(4);
+  }
+</script>
+</body>
+</html>
